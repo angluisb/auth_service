@@ -1,7 +1,7 @@
 from fastapi import APIRouter, status, Depends
 from sqlmodel.ext.asyncio.session import AsyncSession
 from src.db.main import get_session
-from src.auth.schemas import UserCreateModel, UserResponseModel, RefreshTokenResponse, LoginResponseModel, RefreshTokenRequest
+from src.auth.schemas import UserCreateModel, UserResponseModel, RefreshTokenResponse, LoginResponseModel, RefreshTokenRequest, ChangePasswordRequest,ChangePasswordResponse
 from .service import user_service
 from fastapi.exceptions import HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
@@ -28,3 +28,10 @@ async def refresh_token(token_req:RefreshTokenRequest, session: AsyncSession = D
         refresh_token= new_tokens["refresh_token"]
     )
 
+@auth_router.post('/change_password',status_code= status.HTTP_202_ACCEPTED)
+async def change_password(user_data:ChangePasswordRequest, session: AsyncSession = Depends(get_session)):
+    response = await user_service.change_password(user_data.user_uid,user_data.old_password, user_data.new_password, session)
+
+    return ChangePasswordResponse(
+        message= response["message"]
+    )

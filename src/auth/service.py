@@ -164,4 +164,19 @@ class UserService:
         )
         await session.exec(stmt)
 
+    async def change_password(self, user_uid:str, old_password:str, new_password:str, session: AsyncSession):
+        user = await self.get_user_by_uid(user_uid,session)
+        if not user or not verify_password(old_password, user.password):
+            raise HTTPException(detail="Invalid Credentials", status_code=401)
+        
+        user.password = generate_password_hash(new_password)
+        session.add(user)
+        await session.commit()
+        await session.refresh(user)
+
+        return {
+            "message": "Password updated Successfully"
+        }
+
+
 user_service = UserService()

@@ -41,3 +41,11 @@ class RefreshTokenResponse(BaseModel):
 
 class RefreshTokenRequest(BaseModel):
     refresh_token : str
+
+class ChangePasswordRequest(BaseModel):
+    user_uid : uuid.UUID
+    old_password : str
+    new_password : str
+
+class ChangePasswordResponse(BaseModel):
+    message : str
