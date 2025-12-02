@@ -13,7 +13,6 @@ from src.db.main import get_session
 from fastapi.security import OAuth2PasswordBearer
 
 
-
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/login")
 
 class UserService:
