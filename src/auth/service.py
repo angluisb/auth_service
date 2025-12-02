@@ -1,17 +1,23 @@
-from fastapi import HTTPException
+from fastapi import HTTPException, Depends
 from sqlmodel.ext.asyncio.session import AsyncSession
 from .schemas import UserCreateModel
 from sqlmodel import select, or_, update
 from .models import User, RefreshToken
-from src.utils.main import generate_password_hash, verify_password, create_access_token, create_refresh_token
+from src.utils.main import generate_password_hash, verify_password, create_access_token, create_refresh_token, verify_access_token
 from uuid import UUID
 from jose import jwt, JWTError
 from src.core.config import Config
 from datetime import datetime, timezone
 from sqlalchemy.orm import selectinload
+from src.db.main import get_session
+from fastapi.security import OAuth2PasswordBearer
 
+
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/login")
 
 class UserService:
+
 
     async def get_user_by_email(self, email:str, session: AsyncSession) -> User | None:
         statement = select(User).where(User.email == email)
@@ -174,9 +180,22 @@ class UserService:
         await session.commit()
         await session.refresh(user)
 
+        await self.revoke_all_user_tokens(user_uid, session)
+        await session.commit()
+
         return {
             "message": "Password updated Successfully"
         }
+    
+    async def get_current_user(self, token:str = Depends(oauth2_scheme), session: AsyncSession = Depends(get_session)):
+        user_uid = verify_access_token(token,expected_type="access")
+        if not user_uid:
+            raise HTTPException(status_code=401, detail="Invalid Token")
+
+        user = await self.get_user_by_uid(user_uid, session)
+        if not user:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user     
 
 
 user_service = UserService()

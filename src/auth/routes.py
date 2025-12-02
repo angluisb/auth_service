@@ -4,10 +4,10 @@ from src.db.main import get_session
 from src.auth.schemas import UserCreateModel, UserResponseModel, RefreshTokenResponse, LoginResponseModel, RefreshTokenRequest, ChangePasswordRequest,ChangePasswordResponse
 from .service import user_service
 from fastapi.exceptions import HTTPException
-from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 
 auth_router = APIRouter()
-
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/login")
 
 @auth_router.post('/signup', response_model=UserResponseModel, status_code= status.HTTP_201_CREATED)
 async def create_user(user_data: UserCreateModel, session: AsyncSession = Depends(get_session)):
@@ -29,9 +29,8 @@ async def refresh_token(token_req:RefreshTokenRequest, session: AsyncSession = D
     )
 
 @auth_router.post('/change_password',status_code= status.HTTP_202_ACCEPTED)
-async def change_password(user_data:ChangePasswordRequest, session: AsyncSession = Depends(get_session)):
-    response = await user_service.change_password(user_data.user_uid,user_data.old_password, user_data.new_password, session)
-
+async def change_password(user_data:ChangePasswordRequest, current_user=Depends(user_service.get_current_user), session: AsyncSession = Depends(get_session)):
+    response = await user_service.change_password(current_user.uid,user_data.old_password, user_data.new_password, session)
     return ChangePasswordResponse(
         message= response["message"]
     )
