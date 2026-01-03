@@ -6,9 +6,9 @@ This project implements industry-standard security practices, including **JWT (J
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
-* **Language:** Python 3.10+
+* **Language:** Python 3.12.10
 * **Framework:** FastAPI
 * **ORM:** SQLModel (SQLAlchemy + Pydantic)
 * **Database:** PostgreSQL (with `asyncpg` driver)
