@@ -10,7 +10,7 @@ This project implements industry-standard security practices, including **JWT (J
 
 * **Language:** Python 3.12.10
 * **Framework:** FastAPI
-* **ORM:** SQLModel (SQLAlchemy + Pydantic)
+* **ORM:** SQLAlchemy + Pydantic
 * **Database:** PostgreSQL (with `asyncpg` driver)
 * **Migrations:** Alembic
 * **Security:** Passlib (Bcrypt), PyJWT (Jose)
